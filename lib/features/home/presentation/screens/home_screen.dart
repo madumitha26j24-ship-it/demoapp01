@@ -42,6 +42,12 @@ class _HomeScreenState extends State<HomeScreen> {
   double get _totalAmount =>
       _expenses.fold(0, (sum, item) => sum + item.amount);
 
+  double _totalForCategory(String category) {
+    return _expenses
+        .where((e) => e.category.toLowerCase() == category.toLowerCase())
+        .fold(0, (sum, item) => sum + item.amount);
+  }
+
   void _showComingSoon(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -59,16 +65,49 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _buildSummaryTile({
+    required ThemeData theme,
+    required String label,
+    required double amount,
+    required IconData icon,
+  }) {
+    return Expanded(
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, size: 18, color: theme.colorScheme.primary),
+              const SizedBox(height: 8),
+              Text(
+                '\$${amount.toStringAsFixed(0)}',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                style: theme.textTheme.bodyMedium?.copyWith(fontSize: 12),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final userName = AuthService.instance.currentUser?.name;
+    final userName = AuthService.instance.currentUser?.name ?? 'Traveler';
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          userName != null ? 'Hi, $userName' : AppConstants.appName,
-        ),
+        title: const Text(AppConstants.appName),
         actions: [
           IconButton(
             onPressed: () => _showComingSoon('Settings coming soon'),
@@ -83,91 +122,115 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       body: SafeArea(
-        child: Padding(
+        child: ListView(
           padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Total Trip Fees',
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: Colors.white.withOpacity(0.85),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '\$${_totalAmount.toStringAsFixed(2)}',
-                      style: theme.textTheme.headlineLarge?.copyWith(
-                        color: Colors.white,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      AppConstants.appTagline,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: Colors.white.withOpacity(0.8),
-                      ),
-                    ),
-                  ],
-                ),
+          children: [
+            Text(
+              'Welcome back, $userName!',
+              style: theme.textTheme.headlineMedium,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Here is your trip expense summary for today.',
+              style: theme.textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 20),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(16),
               ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: AppButton(
-                      label: 'Add Fee',
-                      icon: Icons.add,
-                      onPressed: () => _showComingSoon('Add fee coming soon'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: AppButton(
-                      label: 'Split Bill',
-                      icon: Icons.group_outlined,
-                      variant: AppButtonVariant.outlined,
-                      onPressed: () =>
-                          _showComingSoon('Split bill coming soon'),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Recent Expenses',
-                    style: theme.textTheme.titleLarge,
+                    'Total Trip Fees',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: Colors.white.withOpacity(0.85),
+                    ),
                   ),
-                  TextButton(
-                    onPressed: () => _showComingSoon('Full history coming soon'),
-                    child: const Text('See All'),
+                  const SizedBox(height: 8),
+                  Text(
+                    '\$${_totalAmount.toStringAsFixed(2)}',
+                    style: theme.textTheme.headlineLarge?.copyWith(
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${_expenses.length} recorded expenses',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: Colors.white.withOpacity(0.8),
+                    ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
-              Expanded(
-                child: ListView.builder(
-                  itemCount: _expenses.length,
-                  itemBuilder: (context, index) {
-                    return ExpenseCard(expense: _expenses[index]);
-                  },
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                _buildSummaryTile(
+                  theme: theme,
+                  label: 'Transport',
+                  amount: _totalForCategory('Transport'),
+                  icon: Icons.directions_car_outlined,
                 ),
-              ),
-            ],
-          ),
+                const SizedBox(width: 10),
+                _buildSummaryTile(
+                  theme: theme,
+                  label: 'Stay',
+                  amount: _totalForCategory('Stay'),
+                  icon: Icons.hotel_outlined,
+                ),
+                const SizedBox(width: 10),
+                _buildSummaryTile(
+                  theme: theme,
+                  label: 'Food',
+                  amount: _totalForCategory('Food'),
+                  icon: Icons.restaurant_outlined,
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: AppButton(
+                    label: 'Add Fee',
+                    icon: Icons.add,
+                    onPressed: () => _showComingSoon('Add fee coming soon'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: AppButton(
+                    label: 'Split Bill',
+                    icon: Icons.group_outlined,
+                    variant: AppButtonVariant.outlined,
+                    onPressed: () => _showComingSoon('Split bill coming soon'),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Recent Expenses',
+                  style: theme.textTheme.titleLarge,
+                ),
+                TextButton(
+                  onPressed: () => _showComingSoon('Full history coming soon'),
+                  child: const Text('See All'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            ..._expenses.map((expense) => ExpenseCard(expense: expense)),
+          ],
         ),
       ),
     );
