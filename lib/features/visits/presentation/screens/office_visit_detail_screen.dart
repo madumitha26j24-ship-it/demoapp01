@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../data/models/office_visit.dart';
 
@@ -49,16 +50,19 @@ class _OfficeVisitDetailScreenState extends State<OfficeVisitDetailScreen> {
     double parse(TextEditingController c) =>
         double.tryParse(c.text.trim()) ?? 0;
 
+    final formKey = GlobalKey<FormState>();
+
     final updated = await showDialog<OfficeVisit>(
       context: context,
       builder: (context) {
         Widget field(String label, TextEditingController controller) {
           return Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: TextField(
+            child: TextFormField(
               controller: controller,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
+              validator: Validators.nonNegativeAmount,
               decoration: InputDecoration(
                 labelText: label,
                 prefixText: '\$ ',
@@ -74,17 +78,20 @@ class _OfficeVisitDetailScreenState extends State<OfficeVisitDetailScreen> {
         return AlertDialog(
           title: const Text('Edit Expenses'),
           content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                field('Bus', busCtrl),
-                field('Train', trainCtrl),
-                field('Taxi', taxiCtrl),
-                field('Food', foodCtrl),
-                field('Accommodation', accCtrl),
-                field('Miscellaneous', miscCtrl),
-                field('Other', otherCtrl),
-              ],
+            child: Form(
+              key: formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  field('Bus', busCtrl),
+                  field('Train', trainCtrl),
+                  field('Taxi', taxiCtrl),
+                  field('Food', foodCtrl),
+                  field('Accommodation', accCtrl),
+                  field('Miscellaneous', miscCtrl),
+                  field('Other', otherCtrl),
+                ],
+              ),
             ),
           ),
           actions: [
@@ -94,6 +101,7 @@ class _OfficeVisitDetailScreenState extends State<OfficeVisitDetailScreen> {
             ),
             ElevatedButton(
               onPressed: () {
+                if (!(formKey.currentState?.validate() ?? false)) return;
                 final edited = OfficeVisit(
                   id: _visit.id,
                   name: _visit.name,
