@@ -52,6 +52,9 @@ class _OfficeVisitScreenState extends State<OfficeVisitScreen> {
       _parseCost(_miscellaneousCostController) +
       _parseCost(_otherCostController);
 
+  double get _grandTotalSavedVisits =>
+      _visits.fold(0, (sum, visit) => sum + visit.totalCost);
+
   String _formatDate(DateTime date) {
     final day = date.day.toString().padLeft(2, '0');
     final month = date.month.toString().padLeft(2, '0');
@@ -307,7 +310,7 @@ class _OfficeVisitScreenState extends State<OfficeVisitScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Total Travel Cost',
+                          'Total Office Visit Expenses',
                           style: theme.textTheme.titleMedium?.copyWith(
                             color: theme.colorScheme.onPrimaryContainer,
                           ),
@@ -334,9 +337,21 @@ class _OfficeVisitScreenState extends State<OfficeVisitScreen> {
             ),
             if (_visits.isNotEmpty) ...[
               const SizedBox(height: 28),
-              Text(
-                'Saved Visits',
-                style: theme.textTheme.titleLarge,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Saved Visits',
+                    style: theme.textTheme.titleLarge,
+                  ),
+                  Text(
+                    'Grand Total: \$${_grandTotalSavedVisits.toStringAsFixed(2)}',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 12),
               ..._visits.map(
