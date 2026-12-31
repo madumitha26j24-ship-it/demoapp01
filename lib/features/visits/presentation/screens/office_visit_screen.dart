@@ -17,6 +17,7 @@ class _OfficeVisitScreenState extends State<OfficeVisitScreen> {
   final _busCostController = TextEditingController();
   final _trainCostController = TextEditingController();
   final _taxiCostController = TextEditingController();
+  final _foodCostController = TextEditingController();
   final _otherCostController = TextEditingController();
   DateTime _selectedDate = DateTime.now();
 
@@ -29,6 +30,7 @@ class _OfficeVisitScreenState extends State<OfficeVisitScreen> {
     _busCostController.dispose();
     _trainCostController.dispose();
     _taxiCostController.dispose();
+    _foodCostController.dispose();
     _otherCostController.dispose();
     super.dispose();
   }
@@ -41,6 +43,7 @@ class _OfficeVisitScreenState extends State<OfficeVisitScreen> {
       _parseCost(_busCostController) +
       _parseCost(_trainCostController) +
       _parseCost(_taxiCostController) +
+      _parseCost(_foodCostController) +
       _parseCost(_otherCostController);
 
   String _formatDate(DateTime date) {
@@ -72,6 +75,7 @@ class _OfficeVisitScreenState extends State<OfficeVisitScreen> {
       busCost: _parseCost(_busCostController),
       trainCost: _parseCost(_trainCostController),
       taxiCost: _parseCost(_taxiCostController),
+      foodCost: _parseCost(_foodCostController),
       otherCost: _parseCost(_otherCostController),
     );
 
@@ -82,6 +86,7 @@ class _OfficeVisitScreenState extends State<OfficeVisitScreen> {
       _busCostController.clear();
       _trainCostController.clear();
       _taxiCostController.clear();
+      _foodCostController.clear();
       _otherCostController.clear();
       _selectedDate = DateTime.now();
     });
@@ -251,6 +256,12 @@ class _OfficeVisitScreenState extends State<OfficeVisitScreen> {
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 12),
+                  _costField(
+                    'Food Expenses',
+                    _foodCostController,
+                    Icons.restaurant_outlined,
                   ),
                   const SizedBox(height: 16),
                   Container(
