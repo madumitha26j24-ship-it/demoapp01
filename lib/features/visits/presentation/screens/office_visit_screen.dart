@@ -18,6 +18,8 @@ class _OfficeVisitScreenState extends State<OfficeVisitScreen> {
   final _trainCostController = TextEditingController();
   final _taxiCostController = TextEditingController();
   final _foodCostController = TextEditingController();
+  final _accommodationCostController = TextEditingController();
+  final _miscellaneousCostController = TextEditingController();
   final _otherCostController = TextEditingController();
   DateTime _selectedDate = DateTime.now();
 
@@ -31,6 +33,8 @@ class _OfficeVisitScreenState extends State<OfficeVisitScreen> {
     _trainCostController.dispose();
     _taxiCostController.dispose();
     _foodCostController.dispose();
+    _accommodationCostController.dispose();
+    _miscellaneousCostController.dispose();
     _otherCostController.dispose();
     super.dispose();
   }
@@ -44,6 +48,8 @@ class _OfficeVisitScreenState extends State<OfficeVisitScreen> {
       _parseCost(_trainCostController) +
       _parseCost(_taxiCostController) +
       _parseCost(_foodCostController) +
+      _parseCost(_accommodationCostController) +
+      _parseCost(_miscellaneousCostController) +
       _parseCost(_otherCostController);
 
   String _formatDate(DateTime date) {
@@ -76,6 +82,8 @@ class _OfficeVisitScreenState extends State<OfficeVisitScreen> {
       trainCost: _parseCost(_trainCostController),
       taxiCost: _parseCost(_taxiCostController),
       foodCost: _parseCost(_foodCostController),
+      accommodationCost: _parseCost(_accommodationCostController),
+      miscellaneousCost: _parseCost(_miscellaneousCostController),
       otherCost: _parseCost(_otherCostController),
     );
 
@@ -87,6 +95,8 @@ class _OfficeVisitScreenState extends State<OfficeVisitScreen> {
       _trainCostController.clear();
       _taxiCostController.clear();
       _foodCostController.clear();
+      _accommodationCostController.clear();
+      _miscellaneousCostController.clear();
       _otherCostController.clear();
       _selectedDate = DateTime.now();
     });
@@ -262,6 +272,26 @@ class _OfficeVisitScreenState extends State<OfficeVisitScreen> {
                     'Food Expenses',
                     _foodCostController,
                     Icons.restaurant_outlined,
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _costField(
+                          'Accommodation',
+                          _accommodationCostController,
+                          Icons.hotel_outlined,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _costField(
+                          'Miscellaneous',
+                          _miscellaneousCostController,
+                          Icons.category_outlined,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 16),
                   Container(
