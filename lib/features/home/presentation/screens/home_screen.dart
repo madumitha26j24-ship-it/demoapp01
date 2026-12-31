@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/services/auth_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../auth/presentation/screens/login_screen.dart';
 import '../../data/models/trip_expense.dart';
 import '../widgets/expense_card.dart';
 
@@ -49,18 +51,34 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  void _handleLogout() {
+    AuthService.instance.logout();
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      (route) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final userName = AuthService.instance.currentUser?.name;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(AppConstants.appName),
+        title: Text(
+          userName != null ? 'Hi, $userName' : AppConstants.appName,
+        ),
         actions: [
           IconButton(
             onPressed: () => _showComingSoon('Settings coming soon'),
             icon: const Icon(Icons.settings_outlined),
             tooltip: 'Settings',
+          ),
+          IconButton(
+            onPressed: _handleLogout,
+            icon: const Icon(Icons.logout_rounded),
+            tooltip: 'Logout',
           ),
         ],
       ),
