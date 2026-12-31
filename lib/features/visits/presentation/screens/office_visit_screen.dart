@@ -3,6 +3,7 @@ import '../../../../core/services/local_storage_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../data/models/office_visit.dart';
+import 'office_visit_detail_screen.dart';
 
 class OfficeVisitScreen extends StatefulWidget {
   const OfficeVisitScreen({super.key});
@@ -372,31 +373,49 @@ class _OfficeVisitScreenState extends State<OfficeVisitScreen> {
                 ],
               ),
               const SizedBox(height: 12),
-              ..._visits.map(
-                (visit) => Card(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: theme.colorScheme.primaryContainer,
-                      foregroundColor: theme.colorScheme.onPrimaryContainer,
-                      child: const Icon(Icons.location_city_outlined),
-                    ),
-                    title: Text(
-                      visit.name,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    subtitle: Text(
-                      '${visit.destination} • ${_formatDate(visit.date)}',
-                    ),
-                    trailing: Text(
-                      '\$${visit.totalCost.toStringAsFixed(2)}',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: theme.colorScheme.primary,
-                        fontWeight: FontWeight.w700,
+              ..._visits.asMap().entries.map(
+                (entry) {
+                  final index = entry.key;
+                  final visit = entry.value;
+                  return Card(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    child: ListTile(
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => OfficeVisitDetailScreen(
+                              visit: visit,
+                              onUpdate: (updated) {
+                                setState(() => _visits[index] = updated);
+                                LocalStorageService.instance
+                                    .saveOfficeVisits(_visits);
+                              },
+                            ),
+                          ),
+                        );
+                      },
+                      leading: CircleAvatar(
+                        backgroundColor: theme.colorScheme.primaryContainer,
+                        foregroundColor: theme.colorScheme.onPrimaryContainer,
+                        child: const Icon(Icons.location_city_outlined),
+                      ),
+                      title: Text(
+                        visit.name,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      subtitle: Text(
+                        '${visit.destination} • ${_formatDate(visit.date)}',
+                      ),
+                      trailing: Text(
+                        '\$${visit.totalCost.toStringAsFixed(2)}',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
             ],
           ],
