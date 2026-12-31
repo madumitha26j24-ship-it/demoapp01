@@ -64,12 +64,26 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     LocalStorageService.instance.saveExpenses(_expenses);
   }
 
+  void _deleteExpense(int index) {
+    setState(() => _expenses.removeAt(index));
+    LocalStorageService.instance.saveExpenses(_expenses);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Expense deleted'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final screens = [
       const HomeScreen(),
       AddExpenseScreen(onAddExpense: _addExpense),
-      HistoryScreen(expenses: _expenses),
+      HistoryScreen(
+        expenses: _expenses,
+        onDeleteExpense: _deleteExpense,
+      ),
       const ProfileScreen(),
     ];
 

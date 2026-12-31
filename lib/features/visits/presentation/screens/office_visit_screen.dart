@@ -390,6 +390,17 @@ class _OfficeVisitScreenState extends State<OfficeVisitScreen> {
                                 LocalStorageService.instance
                                     .saveOfficeVisits(_visits);
                               },
+                              onDelete: () {
+                                setState(() => _visits.removeAt(index));
+                                LocalStorageService.instance
+                                    .saveOfficeVisits(_visits);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Office visit deleted'),
+                                    behavior: SnackBarBehavior.floating,
+                                  ),
+                                );
+                              },
                             ),
                           ),
                         );
