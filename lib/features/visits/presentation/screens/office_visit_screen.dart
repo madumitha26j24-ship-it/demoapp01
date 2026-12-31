@@ -14,6 +14,10 @@ class _OfficeVisitScreenState extends State<OfficeVisitScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _destinationController = TextEditingController();
+  final _busCostController = TextEditingController();
+  final _trainCostController = TextEditingController();
+  final _taxiCostController = TextEditingController();
+  final _otherCostController = TextEditingController();
   DateTime _selectedDate = DateTime.now();
 
   final List<OfficeVisit> _visits = [];
@@ -22,8 +26,22 @@ class _OfficeVisitScreenState extends State<OfficeVisitScreen> {
   void dispose() {
     _nameController.dispose();
     _destinationController.dispose();
+    _busCostController.dispose();
+    _trainCostController.dispose();
+    _taxiCostController.dispose();
+    _otherCostController.dispose();
     super.dispose();
   }
+
+  double _parseCost(TextEditingController controller) {
+    return double.tryParse(controller.text.trim()) ?? 0;
+  }
+
+  double get _totalTravelCost =>
+      _parseCost(_busCostController) +
+      _parseCost(_trainCostController) +
+      _parseCost(_taxiCostController) +
+      _parseCost(_otherCostController);
 
   String _formatDate(DateTime date) {
     final day = date.day.toString().padLeft(2, '0');
@@ -51,12 +69,20 @@ class _OfficeVisitScreenState extends State<OfficeVisitScreen> {
       name: _nameController.text.trim(),
       destination: _destinationController.text.trim(),
       date: _selectedDate,
+      busCost: _parseCost(_busCostController),
+      trainCost: _parseCost(_trainCostController),
+      taxiCost: _parseCost(_taxiCostController),
+      otherCost: _parseCost(_otherCostController),
     );
 
     setState(() {
       _visits.insert(0, visit);
       _nameController.clear();
       _destinationController.clear();
+      _busCostController.clear();
+      _trainCostController.clear();
+      _taxiCostController.clear();
+      _otherCostController.clear();
       _selectedDate = DateTime.now();
     });
 
@@ -89,6 +115,28 @@ class _OfficeVisitScreenState extends State<OfficeVisitScreen> {
         borderRadius: BorderRadius.circular(12),
         borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
       ),
+    );
+  }
+
+  Widget _costField(
+    String label,
+    TextEditingController controller,
+    IconData icon,
+  ) {
+    return TextFormField(
+      controller: controller,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      onChanged: (_) => setState(() {}),
+      decoration: _decoration(label, '0.00', icon),
+      validator: (value) {
+        final trimmed = value?.trim() ?? '';
+        if (trimmed.isEmpty) return null;
+        final parsed = double.tryParse(trimmed);
+        if (parsed == null || parsed < 0) {
+          return 'Invalid amount';
+        }
+        return null;
+      },
     );
   }
 
@@ -127,7 +175,7 @@ class _OfficeVisitScreenState extends State<OfficeVisitScreen> {
                   TextFormField(
                     controller: _destinationController,
                     textCapitalization: TextCapitalization.words,
-                    textInputAction: TextInputAction.done,
+                    textInputAction: TextInputAction.next,
                     decoration: _decoration(
                       'Destination',
                       'e.g. Bengaluru Office',
@@ -163,6 +211,77 @@ class _OfficeVisitScreenState extends State<OfficeVisitScreen> {
                     ),
                   ),
                   const SizedBox(height: 24),
+                  Text('Travel Costs', style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _costField(
+                          'Bus',
+                          _busCostController,
+                          Icons.directions_bus_outlined,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _costField(
+                          'Train',
+                          _trainCostController,
+                          Icons.train_outlined,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _costField(
+                          'Taxi',
+                          _taxiCostController,
+                          Icons.local_taxi_outlined,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _costField(
+                          'Other',
+                          _otherCostController,
+                          Icons.receipt_long_outlined,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Total Travel Cost',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: theme.colorScheme.onPrimaryContainer,
+                          ),
+                        ),
+                        Text(
+                          '\$${_totalTravelCost.toStringAsFixed(2)}',
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: theme.colorScheme.onPrimaryContainer,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
                   AppButton(
                     label: 'Save Office Visit',
                     icon: Icons.check_rounded,
@@ -192,10 +311,15 @@ class _OfficeVisitScreenState extends State<OfficeVisitScreen> {
                       visit.name,
                       style: theme.textTheme.titleMedium,
                     ),
-                    subtitle: Text(visit.destination),
+                    subtitle: Text(
+                      '${visit.destination} • ${_formatDate(visit.date)}',
+                    ),
                     trailing: Text(
-                      _formatDate(visit.date),
-                      style: theme.textTheme.bodyMedium,
+                      '\$${visit.totalCost.toStringAsFixed(2)}',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
