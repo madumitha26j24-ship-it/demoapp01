@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/services/local_storage_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../data/models/office_visit.dart';
@@ -24,6 +25,22 @@ class _OfficeVisitScreenState extends State<OfficeVisitScreen> {
   DateTime _selectedDate = DateTime.now();
 
   final List<OfficeVisit> _visits = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedVisits();
+  }
+
+  Future<void> _loadSavedVisits() async {
+    final saved = await LocalStorageService.instance.loadOfficeVisits();
+    if (!mounted || saved.isEmpty) return;
+    setState(() {
+      _visits
+        ..clear()
+        ..addAll(saved);
+    });
+  }
 
   @override
   void dispose() {
@@ -103,6 +120,7 @@ class _OfficeVisitScreenState extends State<OfficeVisitScreen> {
       _otherCostController.clear();
       _selectedDate = DateTime.now();
     });
+    LocalStorageService.instance.saveOfficeVisits(_visits);
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(

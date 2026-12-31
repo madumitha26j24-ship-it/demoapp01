@@ -33,4 +33,32 @@ class OfficeVisit {
       accommodationCost +
       miscellaneousCost +
       otherCost;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'destination': destination,
+        'date': date.toIso8601String(),
+        'busCost': busCost,
+        'trainCost': trainCost,
+        'taxiCost': taxiCost,
+        'foodCost': foodCost,
+        'accommodationCost': accommodationCost,
+        'miscellaneousCost': miscellaneousCost,
+        'otherCost': otherCost,
+      };
+
+  factory OfficeVisit.fromJson(Map<String, dynamic> json) => OfficeVisit(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        destination: json['destination'] as String,
+        date: DateTime.parse(json['date'] as String),
+        busCost: (json['busCost'] as num?)?.toDouble() ?? 0,
+        trainCost: (json['trainCost'] as num?)?.toDouble() ?? 0,
+        taxiCost: (json['taxiCost'] as num?)?.toDouble() ?? 0,
+        foodCost: (json['foodCost'] as num?)?.toDouble() ?? 0,
+        accommodationCost: (json['accommodationCost'] as num?)?.toDouble() ?? 0,
+        miscellaneousCost: (json['miscellaneousCost'] as num?)?.toDouble() ?? 0,
+        otherCost: (json['otherCost'] as num?)?.toDouble() ?? 0,
+      );
 }

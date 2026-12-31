@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/services/local_storage_service.dart';
 import '../../expenses/presentation/screens/add_expense_screen.dart';
 import '../../history/presentation/screens/history_screen.dart';
 import '../../home/data/models/trip_expense.dart';
@@ -39,11 +40,28 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     ),
   ];
 
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedExpenses();
+  }
+
+  Future<void> _loadSavedExpenses() async {
+    final saved = await LocalStorageService.instance.loadExpenses();
+    if (!mounted || saved.isEmpty) return;
+    setState(() {
+      _expenses
+        ..clear()
+        ..addAll(saved);
+    });
+  }
+
   void _addExpense(TripExpense expense) {
     setState(() {
       _expenses.insert(0, expense);
       _currentIndex = 0;
     });
+    LocalStorageService.instance.saveExpenses(_expenses);
   }
 
   @override
