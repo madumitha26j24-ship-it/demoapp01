@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../../../core/services/local_storage_service.dart';
-import '../../expenses/presentation/screens/add_expense_screen.dart';
-import '../../history/presentation/screens/history_screen.dart';
-import '../../home/data/models/trip_expense.dart';
-import '../../home/presentation/screens/home_screen.dart';
-import '../../profile/presentation/screens/profile_screen.dart';
+import '../../../expenses/presentation/screens/add_expense_screen.dart';
+import '../../../history/presentation/screens/history_screen.dart';
+import '../../../home/data/models/trip_expense.dart';
+import '../../../home/presentation/screens/home_screen.dart';
+import '../../../profile/presentation/screens/profile_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
